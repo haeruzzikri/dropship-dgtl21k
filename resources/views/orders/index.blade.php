@@ -6,24 +6,24 @@
 <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10">
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Pesanan Saya</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Pesanan Saya</h1>
             <p class="mt-1 text-sm text-slate-500">Riwayat dan status pesanan Anda.</p>
         </div>
-        <a href="{{ route('catalog.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Belanja Lagi</a>
+        <a href="{{ route('catalog.index') }}" class="text-sm font-semibold text-[#06538b] hover:text-[#1a738c]">Belanja Lagi</a>
     </div>
 
     <div class="mt-8 space-y-4">
         @forelse ($orders as $order)
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-5">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <a href="{{ route('customer.orders.show', $order) }}" class="font-semibold text-blue-600 hover:text-blue-700">
+                        <a href="{{ route('customer.orders.show', $order) }}" class="font-semibold text-[#06538b] hover:text-[#1a738c]">
                             {{ $order->order_number }}
                         </a>
                         <p class="mt-0.5 text-xs text-slate-500">{{ $order->created_at->format('d M Y, H:i') }}</p>
                     </div>
                     <div class="flex items-center gap-3">
-                        <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $order->status === 'pending' || $order->status === 'processing' ? 'bg-amber-100 text-amber-700' : ($order->status === 'shipped' ? 'bg-blue-100 text-blue-700' : ($order->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : ($order->status === 'cancelled' ? 'bg-red-100 text-red-700' : 'bg-sky-100 text-sky-700'))) }}">
+                        <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $order->status === 'pending' || $order->status === 'processing' ? 'bg-amber-100 text-amber-700' : ($order->status === 'shipped' ? 'bg-[#06538b]/10 text-[#06538b]' : ($order->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : ($order->status === 'cancelled' ? 'bg-red-100 text-red-700' : 'bg-sky-100 text-sky-700'))) }}">
                             {{ strtoupper($order->status) }}
                         </span>
                         <span class="font-bold text-slate-900">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</span>
@@ -50,12 +50,12 @@
                         <div class="mt-4 flex justify-end">
                             @if (str_starts_with($order->snap_token, 'mock-'))
                                 <a href="{{ route('customer.orders.show', $order) }}"
-                                    class="rounded-xl border border-blue-200 bg-blue-50 px-5 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100">
+                                    class="rounded-xl border border-[#06538b]/20 bg-[#06538b]/10 px-5 py-2 text-sm font-semibold text-[#1a738c] hover:bg-[#06538b]/10">
                                     Selesaikan Pembayaran
                                 </a>
                             @else
                                 <button type="button"
-                                    class="pay-now-btn inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                                    class="pay-now-btn inline-flex items-center gap-2 rounded-lg bg-[#06538b] px-5 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-[#1a738c] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#06538b] disabled:cursor-not-allowed disabled:opacity-50"
                                     data-snap-token="{{ $order->snap_token }}"
                                     data-order-url="{{ route('customer.orders.show', $order) }}">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>
@@ -79,7 +79,7 @@
             <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
                 <p class="text-sm text-slate-500">Belum ada pesanan.</p>
                 <a href="{{ route('catalog.index') }}"
-                    class="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500">
+                    class="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#06538b] px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-[#1a738c] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#06538b]">
                     Mulai Belanja
                 </a>
             </div>

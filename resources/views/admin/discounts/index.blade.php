@@ -5,17 +5,17 @@
 @section('content')
 <div class="flex items-center justify-between">
     <div>
-        <h1 class="text-2xl font-bold text-slate-900">Kode Promo</h1>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Kode Promo</h1>
         <p class="mt-1 text-sm text-slate-600">Kelola kode diskon untuk pelanggan.</p>
     </div>
     <a href="{{ route('admin.discounts.create') }}"
-        class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+        class="inline-flex items-center gap-2 rounded-lg bg-[#06538b] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#1a738c]">
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
         Tambah Promo
     </a>
 </div>
 
-<div class="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+<div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200">
             <thead class="bg-slate-50">
@@ -54,7 +54,7 @@
                         </td>
                         <td class="px-6 py-4 text-right">
                             <div class="flex justify-end gap-2">
-                                <a href="{{ route('admin.discounts.edit', $discount) }}" class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:text-indigo-500">
+                                <a href="{{ route('admin.discounts.edit', $discount) }}" class="inline-flex items-center gap-1 text-sm font-semibold text-[#06538b] hover:text-[#1a738c]">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/></svg>
                                     Edit
                                 </a>

@@ -11,12 +11,14 @@ class CatalogController extends Controller
 {
     public function index(Request $request): View
     {
+        // Grid katalog hanya pakai kolom skalar + reviews_count (withCount),
+        // jadi relasi category/gallery tidak perlu di-eager-load di sini.
         $products = Product::query()
             ->active()
-            ->with(['category', 'gallery'])
             ->withCount('reviews')
-            ->when($request->filled('q'), function ($query) use ($request) {
-                $query->where('title', 'like', '%'.$request->string('q').'%');
+            ->when($request->filled('search'), function ($query) use ($request) {
+                // Binding PDO via Eloquent — aman dari SQL injection.
+                $query->where('title', 'like', '%'.$request->string('search').'%');
             })
             // Filter tab kategori via slug; tanpa param = tampilkan SEMUA produk.
             ->when($request->filled('category'), function ($query) use ($request) {
@@ -52,9 +54,14 @@ class CatalogController extends Controller
             'reviews' => fn ($query) => $query->where('is_approved', true)->with('user'),
         ]);
 
+        // Rata-rata rating dihitung di database, bukan menghidrasi semua ulasan ke memori.
+        $averageRating = (float) $product->reviews()
+            ->where('is_approved', true)
+            ->avg('rating');
+
         return view('catalog.show', [
             'product' => $product,
-            'averageRating' => round($product->reviews->avg('rating'), 1),
+            'averageRating' => round($averageRating, 1),
             'galleryUrls' => $product->gallery_urls,
         ]);
     }

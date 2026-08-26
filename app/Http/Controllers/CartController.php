@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Services\CartService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -25,7 +26,7 @@ class CartController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
@@ -34,13 +35,25 @@ class CartController extends Controller
 
         $product = Product::active()->findOrFail($validated['product_id']);
 
-        $currentQuantity = $this->cart->items()->firstWhere('product_id', $product->id)?->quantity ?? 0;
+        $currentQuantity = $this->cart->quantityOf($product->id);
 
         if ($currentQuantity + $validated['quantity'] > $product->stock) {
+            if ($request->ajax()) {
+                return response()->json(['message' => 'Stok produk tidak mencukupi.'], 422);
+            }
+
             return back()->withErrors(['quantity' => 'Stok produk tidak mencukupi.']);
         }
 
         $this->cart->add($product->id, $validated['quantity']);
+
+        // AJAX kartu produk (homepage/katalog): UI diperbarui tanpa reload halaman.
+        if ($request->ajax()) {
+            return response()->json([
+                'message' => 'Produk ditambahkan ke keranjang.',
+                'cart_count' => $this->cart->count(),
+            ]);
+        }
 
         return back()->with('status', 'Produk ditambahkan ke keranjang.');
     }
@@ -68,5 +81,12 @@ class CartController extends Controller
         $this->cart->remove($product->id);
 
         return redirect()->route('cart.index');
+    }
+
+    public function clear(): RedirectResponse
+    {
+        $this->cart->clear();
+
+        return redirect()->route('cart.index')->with('status', 'Keranjang berhasil dikosongkan.');
     }
 }

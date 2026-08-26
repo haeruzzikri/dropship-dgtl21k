@@ -1,6 +1,18 @@
 @import "tailwindcss";
 
-/* Font default aplikasi: Plus Jakarta Sans (diimpor via <link> pada layout). */
+/* Font Inter (variable, lokal — tanpa CDN). Sumber: @fontsource-variable/inter. */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/inter/Inter-Variable.woff2') format('woff2');
+}
+
 @theme {
-    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    font-family: var(--font-sans);
 }

@@ -32,14 +32,41 @@ class CartService
 
     public function totalAmount(): int
     {
-        return (int) $this->items()->sum(fn (CartItem $item) => $item->subtotal());
+        // Agregat di database (SUM join products) — tanpa menghidrasi semua item.
+        return (int) $this->current()->items()
+            ->join('products', 'products.id', '=', 'cart_items.product_id')
+            ->selectRaw('SUM(products.price * cart_items.quantity) as total')
+            ->value('total');
     }
 
     public function totalWeight(): int
     {
-        return (int) $this->items()->sum(
-            fn (CartItem $item) => ($item->product->weight_grams ?? 0) * $item->quantity
-        );
+        // Berat ongkir hanya dihitung dari produk fisik; produk digital bebas ongkir.
+        return (int) $this->current()->items()
+            ->join('products', 'products.id', '=', 'cart_items.product_id')
+            ->where('products.type', 'physical')
+            ->selectRaw('SUM(COALESCE(products.weight_grams, 0) * cart_items.quantity) as total')
+            ->value('total');
+    }
+
+    /**
+     * True jika keranjang memuat minimal satu produk fisik (perlu pengiriman).
+     */
+    public function hasPhysicalItems(): bool
+    {
+        return $this->current()->items()
+            ->whereHas('product', fn ($query) => $query->where('type', 'physical'))
+            ->exists();
+    }
+
+    /**
+     * Kuantitas produk tertentu di keranjang saat ini (0 jika belum ada).
+     */
+    public function quantityOf(int $productId): int
+    {
+        return (int) $this->current()->items()
+            ->where('product_id', $productId)
+            ->value('quantity');
     }
 
     public function add(int $productId, int $quantity): CartItem
@@ -102,14 +129,25 @@ class CartService
             ->first();
 
         if ($sessionCart && $sessionCart->items()->exists()) {
-            foreach ($sessionCart->items as $item) {
-                $existing = $cart->items()->where('product_id', $item->product_id)->first();
+            // Satu query untuk kuantitas produk yang sudah ada di keranjang user,
+            // bukan SELECT per item (menghindari N+1 saat merge keranjang guest).
+            $existingQuantities = $cart->items()
+                ->pluck('quantity', 'product_id');
 
-                if ($existing) {
-                    $existing->increment('quantity', $item->quantity);
+            $newItems = [];
+
+            foreach ($sessionCart->items as $item) {
+                if (($existingQuantities[$item->product_id] ?? 0) > 0) {
+                    $cart->items()
+                        ->where('product_id', $item->product_id)
+                        ->increment('quantity', $item->quantity);
                 } else {
-                    $cart->items()->create(['product_id' => $item->product_id, 'quantity' => $item->quantity]);
+                    $newItems[] = ['product_id' => $item->product_id, 'quantity' => $item->quantity];
                 }
+            }
+
+            if ($newItems !== []) {
+                $cart->items()->createMany($newItems);
             }
 
             $sessionCart->delete();

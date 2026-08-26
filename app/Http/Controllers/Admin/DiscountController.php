@@ -13,7 +13,7 @@ class DiscountController extends Controller
     public function index(): View
     {
         return view('admin.discounts.index', [
-            'discounts' => Discount::query()->latest()->paginate(10),
+            'discounts' => Discount::query()->latest()->paginate(10)->withQueryString(),
         ]);
     }
 

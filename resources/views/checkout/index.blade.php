@@ -6,10 +6,10 @@
 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Checkout</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Checkout</h1>
             <p class="mt-1 text-sm text-slate-500">Pilih alamat dan kode promo (jika ada).</p>
         </div>
-        <a href="{{ route('cart.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Kembali ke Keranjang</a>
+        <a href="{{ route('cart.index') }}" class="text-sm font-semibold text-[#06538b] hover:text-[#1a738c]">Kembali ke Keranjang</a>
     </div>
 
     <form id="checkout-form" method="POST" action="{{ route('checkout.store') }}" class="mt-8 grid gap-8 lg:grid-cols-3">
@@ -26,7 +26,16 @@
                 </div>
             @endif
 
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
+            @if ($isPureDigital)
+                <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+                    <h2 class="font-semibold text-slate-900">Produk Digital — Tanpa Pengiriman</h2>
+                    <p class="mt-2 text-sm text-slate-600">
+                        Keranjang Anda hanya berisi produk digital, sehingga bebas biaya kirim.
+                        Link download / kredensial dapat diakses dari halaman detail pesanan setelah pembayaran.
+                    </p>
+                </div>
+            @else
+            <div class="rounded-2xl border border-slate-200 bg-white p-6">
                 <h2 class="font-semibold text-slate-900">1. Alamat Pengiriman</h2>
                 @if ($addresses->isEmpty())
                     <div class="mt-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-700">
@@ -36,15 +45,15 @@
                 @else
                     <div class="mt-4 space-y-3">
                         @foreach ($addresses as $address)
-                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 has-[:checked]:border-[#06538b] has-[:checked]:bg-[#06538b]/10">
                                 <input type="radio" name="address_id" value="{{ $address->id }}" required
-                                    class="mt-1 text-blue-600 focus:ring-blue-500"
+                                    class="mt-1 text-[#06538b] focus:ring-[#06538b]"
                                     data-destination-id="{{ $address->destination_id }}"
                                     @checked($loop->first || old('address_id') == $address->id)>
                                 <span class="text-sm">
                                     <span class="font-semibold text-slate-900">{{ $address->recipient_name }}</span>
                                     @if ($address->is_primary)
-                                        <span class="ml-1 inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">Utama</span>
+                                        <span class="ml-1 inline-flex rounded-full bg-[#06538b]/10 px-2 py-0.5 text-xs font-semibold text-[#1a738c]">Utama</span>
                                     @endif
                                     <span class="mt-1 block text-slate-500">{{ $address->phone }}</span>
                                     <span class="mt-1 block text-slate-500">{{ $address->detail_address }}</span>
@@ -60,9 +69,33 @@
                 @endif
             </div>
 
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
+            <div class="rounded-2xl border border-slate-200 bg-white p-6">
                 <h2 class="font-semibold text-slate-900">2. Ongkos Kirim</h2>
                 <p class="mt-1 text-sm text-slate-500">Ongkos kirim dihitung otomatis berdasarkan alamat tujuan Anda.</p>
+
+                @php
+                    $physicalItems = $items->filter(fn ($item) => ! $item->product->isDigital());
+                    $digitalItems = $items->filter(fn ($item) => $item->product->isDigital());
+                @endphp
+                @if ($physicalItems->isNotEmpty() && $digitalItems->isNotEmpty())
+                    {{-- Keranjang campuran: jelaskan bahwa produk digital tidak ikut dihitung ongkir. --}}
+                    <div class="mt-3 rounded-lg bg-[#06538b]/10 px-4 py-3 text-xs text-[#1a738c]">
+                        Pesanan Anda berisi <span class="font-semibold">{{ $digitalItems->count() }} produk digital</span>
+                        ({{ $digitalItems->pluck('product.title')->implode(', ') }}) yang bebas ongkir —
+                        kredensial/link download dikirim ke halaman detail pesanan.
+                    </div>
+                @endif
+                @if ($physicalItems->isNotEmpty())
+                    <div class="mt-3 rounded-lg bg-[#06538b]/10 p-4 text-sm text-[#06538b]">
+                        <p class="font-semibold">Ongkos kirim berlaku untuk produk fisik berikut:</p>
+                        <ul class="ml-4 mt-1 list-disc space-y-0.5">
+                            @foreach ($physicalItems as $item)
+                                <li>{{ $item->product->title }} ({{ $item->quantity }}x)</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <p id="standard-status" class="mt-1 hidden text-xs text-slate-500"></p>
 
                 @php
@@ -93,9 +126,9 @@
                 @endphp
                 <div id="shipping-options" class="mt-4 space-y-3">
                     @foreach (['hemat' => 'Pengiriman Hemat', 'reguler' => 'Pengiriman Reguler'] as $level => $title)
-                        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition has-[:checked]:border-[#06538b] has-[:checked]:bg-[#06538b]/10">
                             <input id="shipping-radio-{{ $level }}" type="radio" name="shipping_level" value="{{ $level }}"
-                                class="mt-1 text-blue-600 focus:ring-blue-500"
+                                class="mt-1 text-[#06538b] focus:ring-[#06538b]"
                                 @checked(old('shipping_level', 'hemat') === $level)
                                 @disabled(! $shippingOptions)>
                             <span class="flex w-full items-center justify-between gap-3">
@@ -113,18 +146,20 @@
                     @endforeach
                 </div>
             </div>
+            @endif
 
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
+            <div class="rounded-2xl border border-slate-200 bg-white p-6">
                 <h2 class="font-semibold text-slate-900">3. Kode Promo <span class="text-xs font-normal text-slate-500">(opsional)</span></h2>
                 <div class="mt-4 flex gap-3">
-                    <input type="text" name="discount_code" value="{{ old('discount_code') }}" placeholder="Masukkan kode promo"
-                        class="block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100">
+                    <label for="discount_code" class="sr-only">Kode Promo</label>
+                    <input type="text" id="discount_code" name="discount_code" value="{{ old('discount_code') }}" placeholder="Masukkan kode promo"
+                        class="block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-[#06538b] focus:bg-white focus:ring-2 focus:ring-[#06538b]/10">
                 </div>
             </div>
         </div>
 
-        <div class="h-fit rounded-2xl border border-slate-200/80 bg-white p-6">
-            <h2 class="text-base font-bold text-slate-900">Ringkasan Pesanan</h2>
+        <div class="h-fit rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 class="text-base font-extrabold tracking-tight text-slate-900">Ringkasan Pesanan</h2>
             <div class="mt-4 space-y-3">
                 @foreach ($items as $item)
                     <div class="flex items-center justify-between gap-3 text-sm">
@@ -139,13 +174,15 @@
                     <dt class="text-slate-500">Subtotal Produk</dt>
                     <dd class="font-semibold text-slate-900">Rp {{ number_format($totalProductAmount, 0, ',', '.') }}</dd>
                 </div>
+                @if (! $isPureDigital)
                 <div class="flex justify-between">
                     <dt class="text-slate-500">Total Berat</dt>
                     <dd class="font-medium text-slate-600">{{ number_format($totalWeight) }} g</dd>
                 </div>
+                @endif
                 <div class="flex justify-between border-t border-slate-200/80 pt-2.5">
                     <dt id="summary-shipping-label" class="text-slate-500">Ongkos Kirim</dt>
-                    <dd id="summary-shipping" class="font-medium text-slate-900">—</dd>
+                    <dd id="summary-shipping" class="font-medium {{ $isPureDigital ? 'text-emerald-600' : 'text-slate-900' }}">{{ $isPureDigital ? 'Gratis' : '—' }}</dd>
                 </div>
                 <div class="flex justify-between">
                     <dt class="text-slate-500">Diskon Promo</dt>
@@ -158,8 +195,16 @@
                 <dd id="summary-total" class="text-lg font-extrabold text-slate-900">Rp {{ number_format($totalProductAmount, 0, ',', '.') }}</dd>
             </div>
 
-            <button type="submit" id="checkout-submit" @disabled($addresses->isEmpty())
-                class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50">
+            <!-- EKSTREM FIX: Catatan Pesanan dipindahkan tepat di atas tombol submit agar pasti DI DALAM <form> utama -->
+            <div class="mt-6">
+                <label for="customer_note" class="block text-sm font-semibold text-slate-900 mb-2">Catatan Pesanan (Opsional)</label>
+                <textarea id="customer_note" name="customer_note" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-[#06538b] focus:ring-2 focus:ring-[#06538b]/10"
+                    placeholder="Contoh: Nomor HP untuk isi pulsa atau catatan khusus lainnya">{{ old('customer_note') }}</textarea>
+                <p class="text-xs text-slate-500 mt-1">Gunakan untuk menaruh nomor HP (misal: isi pulsa/masa aktif) atau catatan khusus lainnya. Data Anda kami jamin keamanannya.</p>
+            </div>
+
+            <button type="submit" id="checkout-submit" @disabled(! $isPureDigital && $addresses->isEmpty())
+                class="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[#06538b] px-6 py-3 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-[#1a738c] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#06538b] disabled:cursor-not-allowed disabled:opacity-50">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75M6.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
                 Buat Pesanan
             </button>
@@ -172,6 +217,7 @@
     const formatRp = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
     const summaryShipping = document.getElementById('summary-shipping');
     const summaryShippingLabel = document.getElementById('summary-shipping-label');
+    @if (! $isPureDigital)
     const standardStatus = document.getElementById('standard-status');
 
     // Data awal dari server; diperbarui saat pembeli mengganti alamat.
@@ -304,6 +350,7 @@
     @else
         loadStandardShipping();
     @endif
+    @endif
 
     // ====== Submit checkout via AJAX, lalu buka popup Midtrans Snap ======
     const checkoutForm = document.getElementById('checkout-form');
@@ -354,13 +401,29 @@
         setSubmitting(true);
 
         try {
+            // ====== EKSTREM FIX: INJEKSI PAKSA customer_note KE PAYLOAD ======
+            // Tangkap nilai textarea secara eksplisit via DOM (bukan mengandalkan FormData bawaan).
+            const noteById = document.getElementById('customer_note');
+            const noteByForm = checkoutForm.querySelector('textarea[name="customer_note"]');
+            let noteValue = '';
+            if (noteById && typeof noteById.value === 'string') {
+                noteValue = noteById.value;
+            } else if (noteByForm && typeof noteByForm.value === 'string') {
+                noteValue = noteByForm.value;
+            }
+
+            const formData = new FormData(this);
+            // SET tanpa syarat: selalu timpa/isi customer_note dalam payload.
+            formData.set('customer_note', noteValue);
+            // ==================================================================
+
             const res = await fetch('/checkout', {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                 },
-                body: new FormData(this),
+                body: formData,
             });
 
             const isJson = (res.headers.get('content-type') || '').includes('application/json');

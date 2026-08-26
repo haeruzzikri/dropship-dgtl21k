@@ -6,10 +6,10 @@
 <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10">
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Buku Alamat</h1>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Buku Alamat</h1>
             <p class="mt-1 text-sm text-slate-500">Kelola alamat pengiriman untuk checkout.</p>
         </div>
-        <a href="{{ route('dashboard') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Kembali</a>
+        <a href="{{ route('dashboard') }}" class="text-sm font-semibold text-[#06538b] hover:text-[#1a738c]">Kembali</a>
     </div>
 
     <div class="mt-8 grid gap-8 lg:grid-cols-2">
@@ -17,13 +17,13 @@
             <h2 class="font-semibold text-slate-900">Alamat Tersimpan</h2>
             <div class="mt-4 space-y-4">
                 @forelse ($addresses as $address)
-                    <div class="rounded-2xl border border-slate-200/80 bg-white p-5">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-5">
                         <div class="flex items-start justify-between">
                             <div>
                                 <div class="flex items-center gap-2">
                                     <p class="font-semibold text-slate-900">{{ $address->recipient_name }}</p>
                                     @if ($address->is_primary)
-                                        <span class="inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">Utama</span>
+                                        <span class="inline-flex rounded-full bg-[#06538b]/10 px-2 py-0.5 text-xs font-semibold text-[#1a738c]">Utama</span>
                                     @endif
                                 </div>
                                 <p class="mt-1 text-sm text-slate-500">{{ $address->phone }}</p>
@@ -36,7 +36,7 @@
                         </div>
                         <div class="mt-4 flex gap-4">
                             <button type="button"
-                                class="edit-address text-sm font-semibold text-blue-600 hover:text-blue-700"
+                                class="edit-address text-sm font-semibold text-[#06538b] hover:text-[#1a738c]"
                                 data-id="{{ $address->id }}"
                                 data-recipient_name="{{ $address->recipient_name }}"
                                 data-phone="{{ $address->phone }}"
@@ -69,28 +69,28 @@
         <div>
             <h2 class="font-semibold text-slate-900" id="form-title">Tambah Alamat</h2>
             <form method="POST" action="{{ route('customer.addresses.store') }}" id="address-form"
-                class="mt-4 space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5">
+                class="mt-4 space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
                 @csrf
                 <input type="hidden" name="_method" id="address-method" value="POST">
 
                 <div>
                     <label for="recipient_name" class="block text-sm font-medium text-slate-600">Nama Penerima</label>
                     <input id="recipient_name" type="text" name="recipient_name" value="{{ old('recipient_name') }}" required
-                        class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100">
+                        class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-[#06538b] focus:bg-white focus:ring-2 focus:ring-[#06538b]/10">
                     @error('recipient_name') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="phone" class="block text-sm font-medium text-slate-600">No. HP</label>
                     <input id="phone" type="text" name="phone" value="{{ old('phone') }}" placeholder="08xxxxxxxxxx" required
-                        class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100">
+                        class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-[#06538b] focus:bg-white focus:ring-2 focus:ring-[#06538b]/10">
                     @error('phone') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="relative">
                     <label for="destination_search" class="block text-sm font-medium text-slate-600">Cari Destinasi <span class="text-slate-500">(kecamatan / kota / provinsi)</span></label>
                     <input id="destination_search" type="text" autocomplete="off" placeholder="Contoh: Selaparang atau Kebayoran"
-                        class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100">
+                        class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-[#06538b] focus:bg-white focus:ring-2 focus:ring-[#06538b]/10">
                     <ul id="destination_results"
                         class="absolute z-10 mt-1 hidden max-h-60 w-full overflow-y-auto rounded-xl border border-slate-300 bg-white shadow-lg"></ul>
 
@@ -107,26 +107,26 @@
                 <div>
                     <label for="detail_address" class="block text-sm font-medium text-slate-600">Detail Alamat</label>
                     <textarea id="detail_address" name="detail_address" rows="3" placeholder="Nama jalan, nomor rumah, patokan..." required
-                        class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100">{{ old('detail_address') }}</textarea>
+                        class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-[#06538b] focus:bg-white focus:ring-2 focus:ring-[#06538b]/10">{{ old('detail_address') }}</textarea>
                     @error('detail_address') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="postal_code" class="block text-sm font-medium text-slate-600">Kode Pos <span class="text-slate-500">(opsional)</span></label>
                     <input id="postal_code" type="text" name="postal_code" value="{{ old('postal_code') }}" maxlength="10"
-                        class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100">
+                        class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-500 transition focus:border-[#06538b] focus:bg-white focus:ring-2 focus:ring-[#06538b]/10">
                     @error('postal_code') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
                 <label class="flex items-center gap-2 text-sm text-slate-600">
                     <input type="checkbox" name="is_primary" value="1" id="is_primary"
-                        class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" @checked(old('is_primary'))>
+                        class="rounded border-slate-300 text-[#06538b] focus:ring-[#06538b]" @checked(old('is_primary'))>
                     Jadikan alamat utama
                 </label>
 
                 <div class="flex gap-3 pt-1">
                     <button type="submit" id="form-submit"
-                        class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500">Simpan Alamat</button>
+                        class="inline-flex items-center gap-2 rounded-lg bg-[#06538b] px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-[#1a738c] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#06538b]">Simpan Alamat</button>
                     <button type="button" id="form-reset"
                         class="hidden inline-flex items-center gap-2 rounded-xl border border-slate-300 px-6 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Batal</button>
                 </div>

@@ -22,6 +22,10 @@ class ProductRequest extends FormRequest
             // Kategori opsional; kosong = produk tampil di "Semua" tanpa tab kategori.
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
             'description' => ['required', 'string'],
+            // Tipe produk opsional pada API lama; kosong = produk fisik.
+            'type' => ['nullable', Rule::in(['physical', 'digital_instant', 'digital_manual'])],
+            // Link download wajib hanya untuk produk digital instan.
+            'digital_file_url' => ['nullable', 'url', 'max:255', 'required_if:type,digital_instant'],
             'price' => ['required', 'numeric', 'min:0'],
             'original_price' => ['nullable', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],

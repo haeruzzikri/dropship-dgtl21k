@@ -258,6 +258,9 @@ class ShippingService
      */
     public function checkoutCosts(string $destinationId, Collection $items): array
     {
+        // Produk digital tidak dikirim fisik: keluarkan dari perhitungan ongkir.
+        $items = $items->filter(fn ($item) => ! $item->product->isDigital())->values();
+
         $defaultOrigin = $this->resolveOrigin();
 
         $groups = [];

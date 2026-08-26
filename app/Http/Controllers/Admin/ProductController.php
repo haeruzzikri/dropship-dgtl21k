@@ -15,15 +15,36 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $products = Product::query()
+            ->withCount('reviews')
+            ->when($request->filled('search'), function ($query) use ($request) {
+                // Binding PDO via Eloquent — aman dari SQL injection.
+                $query->where('title', 'like', '%'.$request->string('search').'%');
+            })
+            ->when($request->filled('category_id'), function ($query) use ($request) {
+                $categoryId = (int) $request->input('category_id');
+
+                if ($categoryId > 0) {
+                    $query->where('category_id', $categoryId);
+                }
+            })
+            ->when($request->filled('is_active'), function ($query) use ($request) {
+                match ($request->string('is_active')->toString()) {
+                    '1' => $query->where('is_active', true),
+                    '0' => $query->where('is_active', false),
+                    default => null,
+                };
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
         return view('admin.products.index', [
-            'products' => Product::query()
-                ->with(['category', 'gallery'])
-                ->withCount('reviews')
-                ->latest()
-                ->paginate(10),
+            'products' => $products,
             'categoriesCount' => Category::count(),
+            'categories' => Category::orderBy('name')->get(),
         ]);
     }
 
@@ -44,6 +65,7 @@ class ProductController extends Controller
         $data['slug'] = $this->uniqueSlug($data['slug'] ?? Str::slug($data['title']));
         $data['is_active'] = $request->boolean('is_active');
         $data['category_id'] = $data['category_id'] ?? null;
+        $data['type'] = $data['type'] ?? 'physical';
 
         $product = Product::create($data);
 
@@ -70,6 +92,7 @@ class ProductController extends Controller
 
         $data['is_active'] = $request->boolean('is_active');
         $data['category_id'] = $data['category_id'] ?? null;
+        $data['type'] = $data['type'] ?? 'physical';
 
         $product->update($data);
 

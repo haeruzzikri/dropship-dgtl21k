@@ -17,12 +17,14 @@ class Product extends Model
         'category_id',
         'title',
         'slug',
+        'type',
         'image',
         'description',
         'price',
         'original_price',
         'stock',
         'weight_grams',
+        'digital_file_url',
         'origin_destination_id',
         'origin_label',
         'is_active',
@@ -82,6 +84,11 @@ class Product extends Model
     public function hasDiscount(): bool
     {
         return $this->original_price !== null && $this->original_price > $this->price;
+    }
+
+    public function isDigital(): bool
+    {
+        return $this->type !== 'physical';
     }
 
     public function orderItems(): HasMany

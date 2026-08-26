@@ -44,7 +44,7 @@ class CatalogTest extends TestCase
         Product::factory()->create(['is_active' => true, 'title' => 'Keyboard Mekanik']);
         Product::factory()->create(['is_active' => true, 'title' => 'Mouse Wireless']);
 
-        $response = $this->get('/catalog?q=keyboard');
+        $response = $this->get('/catalog?search=keyboard');
 
         $response->assertOk();
         $response->assertSee('Keyboard Mekanik');

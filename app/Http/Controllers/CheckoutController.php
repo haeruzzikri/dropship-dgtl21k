@@ -40,7 +40,10 @@ class CheckoutController extends Controller
         $totalWeight = $this->cart->totalWeight();
         $shippingOptions = null;
 
-        if ($defaultAddress = $addresses->first()) {
+        // Keranjang pure digital: bebas ongkir, form kurir & alamat tidak ditampilkan.
+        $isPureDigital = ! $this->cart->hasPhysicalItems();
+
+        if (! $isPureDigital && $defaultAddress = $addresses->first()) {
             if (filled($defaultAddress->destination_id)) {
                 try {
                     $costs = $this->shipping->checkoutCosts($defaultAddress->destination_id, $items);
@@ -57,15 +60,20 @@ class CheckoutController extends Controller
             'totalProductAmount' => $this->cart->totalAmount(),
             'totalWeight' => $totalWeight,
             'shippingOptions' => $shippingOptions,
+            'isPureDigital' => $isPureDigital,
         ]);
     }
 
     public function store(Request $request): RedirectResponse|JsonResponse
     {
+        $hasPhysical = $this->cart->hasPhysicalItems();
+
+        // Alamat hanya wajib jika ada produk fisik yang harus dikirim.
         $validated = $request->validate([
-            'address_id' => ['required', 'integer'],
+            'address_id' => [Rule::requiredIf($hasPhysical), 'integer'],
             'discount_code' => ['nullable', 'string', 'max:50'],
             'shipping_level' => ['nullable', Rule::in(['hemat', 'reguler'])],
+            'customer_note' => ['nullable', 'string', 'max:500'],
         ]);
 
         $items = $this->cart->items();
@@ -75,29 +83,37 @@ class CheckoutController extends Controller
                 ->with('status', 'Keranjang Anda kosong.');
         }
 
-        $address = auth()->user()->shippingAddresses()->find($validated['address_id']);
-
-        if (! $address) {
-            throw ValidationException::withMessages(['address_id' => 'Alamat pengiriman tidak ditemukan.']);
-        }
-
         $totalProductAmount = $this->cart->totalAmount();
 
-        if (blank($address->destination_id)) {
-            throw ValidationException::withMessages(['shipping' => 'Alamat pengiriman belum memiliki destinasi yang valid. Silakan perbarui alamat Anda.']);
+        if ($hasPhysical) {
+            $address = auth()->user()->shippingAddresses()->find($validated['address_id'] ?? null);
+
+            if (! $address) {
+                throw ValidationException::withMessages(['address_id' => 'Alamat pengiriman tidak ditemukan.']);
+            }
+
+            if (blank($address->destination_id)) {
+                throw ValidationException::withMessages(['shipping' => 'Alamat pengiriman belum memiliki destinasi yang valid. Silakan perbarui alamat Anda.']);
+            }
+
+            try {
+                $costs = $this->shipping->checkoutCosts($address->destination_id, $items);
+            } catch (RuntimeException $e) {
+                throw ValidationException::withMessages(['shipping' => $e->getMessage()]);
+            }
+
+            // Level layanan global pilihan pembeli: hemat (default) atau reguler.
+            $selectedOption = $costs['options'][$validated['shipping_level'] ?? 'hemat'];
+
+            $shippingFee = (int) $selectedOption['fee'];
+            $shippingMarkup = (int) array_sum(array_column($selectedOption['packages'], 'markup'));
+        } else {
+            // Pure digital: tanpa pengiriman, ongkir nol.
+            $address = null;
+            $selectedOption = null;
+            $shippingFee = 0;
+            $shippingMarkup = 0;
         }
-
-        try {
-            $costs = $this->shipping->checkoutCosts($address->destination_id, $items);
-        } catch (RuntimeException $e) {
-            throw ValidationException::withMessages(['shipping' => $e->getMessage()]);
-        }
-
-        // Level layanan global pilihan pembeli: hemat (default) atau reguler.
-        $selectedOption = $costs['options'][$validated['shipping_level'] ?? 'hemat'];
-
-        $shippingFee = (int) $selectedOption['fee'];
-        $shippingMarkup = (int) array_sum(array_column($selectedOption['packages'], 'markup'));
 
         $discountCode = null;
         $discountAmount = 0;
@@ -126,7 +142,7 @@ class CheckoutController extends Controller
 
         // Snapshot alamat lengkap agar siap di-copy ke kurir/Shopee tanpa lookup API lagi,
         // plus breakdown ongkir per paket/origin supplier untuk transparansi admin.
-        $order = DB::transaction(function () use ($items, $address, $selectedOption, $totalProductAmount, $shippingFee, $shippingMarkup, $discountCode, $discountAmount, $grandTotal) {
+        $order = DB::transaction(function () use ($items, $address, $selectedOption, $totalProductAmount, $shippingFee, $shippingMarkup, $discountCode, $discountAmount, $grandTotal, $validated) {
             $order = Order::create([
                 'order_number' => $this->generateOrderNumber(),
                 'user_id' => auth()->id(),
@@ -137,7 +153,7 @@ class CheckoutController extends Controller
                 'discount_amount' => $discountAmount,
                 'grand_total' => $grandTotal,
                 'status' => 'pending',
-                'shipping_address_json' => [
+                'shipping_address_json' => $address ? [
                     'recipient_name' => $address->recipient_name,
                     'phone' => $address->phone,
                     'destination_id' => $address->destination_id,
@@ -146,9 +162,10 @@ class CheckoutController extends Controller
                     'city_name' => $address->city_name,
                     'province_name' => $address->province_name,
                     'postal_code' => $address->postal_code,
-                ],
-                'shipping_packages_json' => $selectedOption['packages'],
-                'shipping_courier' => $selectedOption['label'],
+                ] : null,
+                'shipping_packages_json' => $selectedOption['packages'] ?? null,
+                'shipping_courier' => $selectedOption['label'] ?? null,
+                'customer_note' => $validated['customer_note'] ?? null,
             ]);
 
             foreach ($items as $item) {
@@ -162,6 +179,10 @@ class CheckoutController extends Controller
 
                 $item->product->decrement('stock', $item->quantity);
             }
+
+            // Memastikan customer_note terisi dan dipaksa simpan
+            $order->customer_note = request('customer_note') ?? $validated['customer_note'] ?? null;
+            $order->save();
 
             return $order;
         });

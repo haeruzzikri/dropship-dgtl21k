@@ -4,14 +4,14 @@
 
 @section('content')
 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-    <a href="{{ route('catalog.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">&larr; Kembali ke katalog</a>
+    <a href="{{ route('catalog.index') }}" class="text-sm font-semibold text-[#06538b] hover:text-[#1a738c]">&larr; Kembali ke katalog</a>
 
     <div class="mt-6 grid gap-8 lg:grid-cols-2">
         {{-- Galeri gambar produk (maks. 4): gambar utama besar + thumbnail --}}
         <div>
-            <div class="relative aspect-square overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+            <div class="relative aspect-square overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 @if (! empty($galleryUrls))
-                    <img id="gallery-main" src="{{ $galleryUrls[0] }}" alt="{{ $product->title }}"
+                    <img id="gallery-main" width="800" height="800" src="{{ $galleryUrls[0] }}" alt="{{ $product->title }}"
                         class="h-full w-full object-cover transition-opacity duration-300">
                     @if (count($galleryUrls) > 1)
                         <span id="gallery-counter" class="absolute bottom-3 right-3 inline-flex items-center rounded-full bg-slate-900/60 px-2.5 py-1 text-xs font-semibold text-white">
@@ -27,7 +27,7 @@
                 <div class="mt-4 grid grid-cols-4 gap-3" role="tablist" aria-label="Galeri gambar produk">
                     @foreach ($galleryUrls as $index => $url)
                         <button type="button" data-index="{{ $index }}" role="tab" aria-label="Lihat gambar {{ $index + 1 }}"
-                            class="gallery-thumb overflow-hidden rounded-xl border-2 transition duration-200 {{ $index === 0 ? 'border-blue-600 opacity-100' : 'border-transparent opacity-70 hover:opacity-100' }}">
+                            class="gallery-thumb overflow-hidden rounded-xl border-2 transition duration-200 {{ $index === 0 ? 'border-[#06538b] opacity-100' : 'border-transparent opacity-70 hover:opacity-100' }}">
                             <img loading="lazy" src="{{ $url }}" alt="Thumbnail {{ $index + 1 }}" class="aspect-square h-full w-full object-cover">
                         </button>
                     @endforeach
@@ -36,7 +36,7 @@
         </div>
 
         <div>
-            <h1 class="text-3xl font-bold text-slate-900">{{ $product->title }}</h1>
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">{{ $product->title }}</h1>
 
             <div class="mt-3 flex items-center gap-3">
                 @if ($averageRating > 0)
@@ -61,7 +61,7 @@
                 <span class="inline-flex items-center rounded-lg bg-slate-100 px-3 py-1 font-medium">Berat: {{ number_format($product->weight_grams) }} g</span>
             </div>
 
-            <div class="mt-6 rounded-2xl border border-slate-200/80 bg-white p-5">
+            <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
                 <h2 class="font-semibold text-slate-900">Deskripsi</h2>
                 <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-500">{{ $product->description }}</p>
             </div>
@@ -70,9 +70,9 @@
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                 <input type="number" name="quantity" value="1" min="1" max="{{ max($product->stock, 1) }}"
-                    class="w-24 rounded-xl border border-slate-300 bg-white px-3 py-2 text-center text-sm font-semibold text-slate-900 transition focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500 focus:outline-none">
+                    class="w-24 rounded-xl border border-slate-300 bg-white px-3 py-2 text-center text-sm font-semibold text-slate-900 transition focus:ring-2 focus:ring-[#06538b]/10 focus:border-[#06538b] focus:outline-none">
                 <button type="submit" @disabled($product->stock <= 0)
-                    class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-8 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50">
+                    class="inline-flex items-center gap-2 rounded-lg bg-[#06538b] px-8 py-3 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-[#1a738c] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#06538b] disabled:cursor-not-allowed disabled:opacity-50">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/></svg>
                     {{ $product->stock > 0 ? 'Tambah ke Keranjang' : 'Stok Habis' }}
                 </button>
@@ -84,16 +84,16 @@
     </div>
 
     <div class="mt-12">
-        <h2 class="text-xl font-bold text-slate-900">Ulasan Pembeli</h2>
+        <h2 class="text-xl font-extrabold tracking-tight text-slate-900">Ulasan Pembeli</h2>
         <div class="mt-4 space-y-4">
             @forelse ($product->reviews as $review)
-                <div class="rounded-2xl border border-slate-200/80 bg-white p-5">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5">
                     <div class="flex items-center justify-between">
                         <div>
                             <p class="text-sm font-semibold text-slate-900">{{ $review->user->name }}</p>
-                            <span class="text-sm text-amber-500">
+                            <span class="text-lg tracking-widest">
                                 @for ($i = 1; $i <= 5; $i++)
-                                    {{ $i <= $review->rating ? '&#9733;' : '&#9734;' }}
+                                    <span class="{{ $i <= $review->rating ? 'text-yellow-400' : 'text-slate-300' }}">{!! $i <= $review->rating ? '&#9733;' : '&#9734;' !!}</span>
                                 @endfor
                             </span>
                         </div>
@@ -134,7 +134,7 @@
         galleryCounter.textContent = `${currentIndex + 1} / ${galleryUrls.length}`;
 
         galleryThumbs.forEach((thumb, i) => {
-            thumb.classList.toggle('border-blue-600', i === currentIndex);
+            thumb.classList.toggle('border-[#06538b]', i === currentIndex);
             thumb.classList.toggle('opacity-100', i === currentIndex);
             thumb.classList.toggle('border-transparent', i !== currentIndex);
             thumb.classList.toggle('opacity-70', i !== currentIndex);

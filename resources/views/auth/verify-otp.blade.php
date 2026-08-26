@@ -4,17 +4,11 @@
 
 @section('content')
 <div class="mx-auto max-w-md px-4 sm:px-6 py-12">
-    <div class="rounded-2xl border border-slate-200/80 bg-white p-8 shadow-sm">
-        <h1 class="text-2xl font-bold text-slate-900">Verifikasi Email</h1>
+    <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Verifikasi Email</h1>
         <p class="mt-1 text-sm text-slate-500">
             Kami mengirim kode 6 digit ke <strong class="text-slate-800">{{ auth()->user()->email }}</strong>. Kode berlaku 5 menit.
         </p>
-
-        @if (session('status'))
-            <div class="mt-4 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
-                {{ session('status') }}
-            </div>
-        @endif
 
         <form method="POST" action="{{ route('verify-otp.verify') }}" class="mt-8 space-y-6" id="otp-form">
             @csrf
@@ -24,7 +18,7 @@
                 <div class="mt-2 flex justify-between gap-2" id="otp-boxes">
                     @for ($i = 0; $i < 6; $i++)
                         <input type="text" inputmode="numeric" maxlength="1" data-index="{{ $i }}"
-                            class="otp-input h-14 w-full rounded-xl border border-slate-300 bg-slate-50 text-center text-xl font-bold text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+                            class="otp-input h-14 w-full rounded-xl border border-slate-300 bg-slate-50 text-center text-xl font-bold text-slate-900 transition focus:border-[#06538b] focus:bg-white focus:ring-2 focus:ring-[#06538b]/10"
                             autocomplete="one-time-code">
                     @endfor
                 </div>
@@ -33,7 +27,7 @@
             </div>
 
             <button type="submit"
-                class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-white">
+                class="w-full rounded-lg bg-[#06538b] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-[#1a738c] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#06538b]">
                 Verifikasi
             </button>
         </form>
@@ -86,13 +80,13 @@
             timer.textContent = `Kirim ulang dalam ${secondsLeft}s`;
             btn.disabled = true;
             btn.classList.add('text-slate-500');
-            btn.classList.remove('text-blue-600');
+            btn.classList.remove('text-[#06538b]');
             secondsLeft--;
         } else {
             timer.textContent = '';
             btn.disabled = false;
             btn.classList.remove('text-slate-500');
-            btn.classList.add('text-blue-600');
+            btn.classList.add('text-[#06538b]');
         }
     };
     tick();

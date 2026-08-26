@@ -15,7 +15,8 @@ class OrderController extends Controller
         $orders = auth()->user()->orders()
             ->with(['items.product'])
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
         return view('orders.index', compact('orders'));
     }

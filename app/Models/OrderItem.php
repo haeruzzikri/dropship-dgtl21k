@@ -16,6 +16,7 @@ class OrderItem extends Model
         'quantity',
         'price',
         'subtotal',
+        'digital_notes',
     ];
 
     protected function casts(): array
